@@ -1,4 +1,4 @@
-# Paddle Game - download website
+# Padel Game - download website
 
 Static site (HTML, CSS, vanilla JS). No frameworks, no trackers, no external CDNs. Works on GitHub Pages and Cloudflare Pages. The APK is **not** in this repo; it is hosted on GitHub Releases.
 
@@ -6,10 +6,10 @@ Static site (HTML, CSS, vanilla JS). No frameworks, no trackers, no external CDN
 
 | What | Where |
 |---|---|
-| Download URL, releases URL, version, file name, size, SHA-256, release date, contact | Config block at the top of `script.js` (single source of truth) |
-| Real screenshots | Replace `assets/images/shot-1` to `shot-6` (see below) |
+| Download URL, version, file name, size, release date, headsets, storage, phone number, release notes, releases list | Config block at the top of `script.js` (single source of truth) |
+| Screenshots | `assets/images/shot-1.webp` to `shot-6.webp` (taken from the gameplay video) |
+| Gameplay video | `assets/video/gameplay.mp4` (H.264, 720x720) and `assets/images/video-poster.webp`; page `video.html` (home page only has a teaser card in section `#video`) |
 | Domain (`YOUR-DOMAIN`) | `index.html` (canonical, Open Graph, Twitter), `robots.txt`, `sitemap.xml` |
-| "To be confirmed" items (headset models, storage, price/licence, gameplay video) | `index.html`, search for `tbc` |
 | Team section | `index.html`, section `#credits`; delete the Team card to remove it |
 | Privacy "Last updated" date | `privacy.html` |
 
@@ -28,8 +28,8 @@ The six gallery images are placeholders (`assets/images/shot-1.svg` to `shot-6.s
 
 1. Create a GitHub repository for your APK releases (it can be the same repo as this site).
 2. Open the repo, then **Releases**, then **Draft a new release**.
-3. Create a tag such as `v1.0.0` and a title such as `Paddle Game v1.0.0`.
-4. Attach `PaddleGameApk.apk` by dragging it into the assets box. Keep the file name exactly `PaddleGameApk.apk`.
+3. Create a tag such as `v1.0.0` and a title such as `Padel Game v1.0.0`.
+4. Attach `PadelGameApk.apk` by dragging it into the assets box. Keep the file name exactly `PadelGameApk.apk`.
 5. Add the release notes and click **Publish release**.
 
 ## Step 2: Copy the asset URL
@@ -37,23 +37,23 @@ The six gallery images are placeholders (`assets/images/shot-1.svg` to `shot-6.s
 The direct URL has this shape:
 
 ```
-https://github.com/<user>/<repo>/releases/download/<tag>/PaddleGameApk.apk
+https://github.com/<user>/<repo>/releases/download/<tag>/PadelGameApk.apk
 ```
 
-Or right-click the APK in the release's Assets list and copy the link address. The releases page URL is `https://github.com/<user>/<repo>/releases`.
+Or right-click the APK in the release's Assets list and copy the link address. The "View all releases" button opens `releases.html` on this site, not GitHub.
 
 ## Step 3: Paste it into the config
 
 In `script.js`:
 
 ```js
-const GITHUB_RELEASE_ASSET_URL = "https://github.com/<user>/<repo>/releases/download/v1.0.0/PaddleGameApk.apk";
-const RELEASES_PAGE_URL = "https://github.com/<user>/<repo>/releases";
-const FILE_SIZE = "xx.x MB";   // from the real file properties
-const SHA256 = "...";          // see below
+const GITHUB_RELEASE_ASSET_URL = "https://github.com/<user>/<repo>/releases/download/v1.0.0/PadelGameApk.apk";
+const FILE_NAME = "PadelGameApk.apk";   // same as the file attached to the release
+const FILE_SIZE = "xx.x MB";           // from the real file properties
+const RELEASE_DATE = "2026-12-01";     // optional
 ```
 
-Get the SHA-256 on Windows: `certutil -hashfile PaddleGameApk.apk SHA256`. On macOS or Linux: `shasum -a 256 PaddleGameApk.apk`.
+To list a new version on `releases.html`, add a new entry at the top of the `RELEASES` array.
 
 ## Step 4a: Deploy on GitHub Pages
 
@@ -90,17 +90,35 @@ After the domain works, replace every `YOUR-DOMAIN` in `index.html`, `robots.txt
 ## Before you publish
 
 - Check the licence of every asset in the game (for example any music track, Mixamo animations, BNG framework). Remove anything you cannot redistribute.
-- Fill in the "To be confirmed" items or leave them as they are.
+- Check `HEADSETS` and `MIN_STORAGE` in `script.js` match what you actually tested.
 - Open the site at phone, tablet and desktop widths and click every button.
 
 ## Files
 
 ```
-index.html  privacy.html  404.html
+index.html  releases.html  privacy.html  404.html
 style.css   script.js
 robots.txt  sitemap.xml   .nojekyll
-assets/images/   shot-1..6.svg (placeholders)
+assets/images/   shot-1..6.webp, og.jpg, video-poster.webp
+assets/video/    gameplay.mp4
 assets/icons/    favicon.svg
 ```
 
-Paddle Game is an independently developed application. It is not affiliated with, endorsed by, or sponsored by Meta Platforms, Inc. Meta Quest is a trademark of Meta Platforms, Inc.
+Padel Game is an independently developed application. It is not affiliated with, endorsed by, or sponsored by Meta Platforms, Inc. Meta Quest is a trademark of Meta Platforms, Inc.
+
+## Hero background (3D layers)
+
+The first screen uses 4 layers: `assets/images/hero-bg.webp` (stadium, player removed), `hero-player.webp` (player cut-out with transparency), a CSS light glow and floating dust. Mouse movement shifts them at different speeds for a 3D depth effect. To change it, replace those two images (same 16:9 size, same framing). CSS is under "Hero: 3D layered background" in `style.css`, the parallax code is at the end of `script.js`.
+
+## Price, checkout and coupons
+
+- Price: `PRICE_PKR` in the config block of `script.js` (currently 60000 PKR).
+- Download link: paste your GitHub release URL into `GITHUB_RELEASE_ASSET_URL` (same config block). The download button only works after the visitor unlocks it with a valid coupon.
+- Coupons are stored as SHA-256 hashes in `COUPON_HASHES`, so the code itself is not written in the file. To add a coupon, run (use UPPERCASE):
+
+  ```
+  python3 -c "import hashlib;print(hashlib.sha256(b'YOURCODE').hexdigest())"
+  ```
+
+  and add the printed hash to `COUPON_HASHES`.
+- Card payments are not live. The card fields are only format-checked, never stored or sent. A static site cannot truly protect a download (anyone who reads the page source can find the link), so use a payment provider + server when you want real selling.
