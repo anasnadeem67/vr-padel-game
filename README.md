@@ -110,15 +110,17 @@ Padel Game is an independently developed application. It is not affiliated with,
 
 The first screen uses 4 layers: `assets/images/hero-bg.webp` (stadium, player removed), `hero-player.webp` (player cut-out with transparency), a CSS light glow and floating dust. Mouse movement shifts them at different speeds for a 3D depth effect. To change it, replace those two images (same 16:9 size, same framing). CSS is under "Hero: 3D layered background" in `style.css`, the parallax code is at the end of `script.js`.
 
-## Price, checkout and coupons
+## Coupon and download
 
-- Price: `PRICE_PKR` in the config block of `script.js` (currently 60000 PKR).
-- Download link: paste your GitHub release URL into `GITHUB_RELEASE_ASSET_URL` (same config block). The download button only works after the visitor unlocks it with a valid coupon.
-- Coupons are stored as SHA-256 hashes in `COUPON_HASHES`, so the code itself is not written in the file. To add a coupon, run (use UPPERCASE):
+- Clicking any DOWNLOAD APK button opens a pop-up that asks for a coupon code (hidden like a password). Only a valid code starts the download and shows the thank-you window. Nothing is remembered, so it asks every time.
+- The coupon is case-sensitive and must be typed exactly as stored (lowercase).
+- Coupons are stored as SHA-256 hashes in `COUPON_HASHES`, so the code itself is not written in the file. To add a coupon:
 
   ```
-  python3 -c "import hashlib;print(hashlib.sha256(b'YOURCODE').hexdigest())"
+  python3 -c "import hashlib;print(hashlib.sha256(b'your-code').hexdigest())"
   ```
 
   and add the printed hash to `COUPON_HASHES`.
-- Card payments are not live. The card fields are only format-checked, never stored or sent. A static site cannot truly protect a download (anyone who reads the page source can find the link), so use a payment provider + server when you want real selling.
+- "View all releases" opens a pop-up on the same page (back button just closes it). `releases.html` remains only as a fallback.
+- The SHA-256 of the APK is kept in `SHA256` in `script.js` but is not displayed on the page.
+- A static site cannot truly protect a download (anyone who reads the page source can find the link).

@@ -298,6 +298,8 @@ html.modal-open{overflow:hidden}
 .modal-x:hover{background:rgba(255,255,255,.16)}
 .modal h2{font-size:clamp(1.5rem,5vw,1.9rem);margin:0 44px .3em 0}
 .modal-sub{color:var(--muted);font-size:.98rem}
+.modal-releases{max-width:560px}
+.modal-releases .release h2{margin:0 0 .3em}
 .modal-video{max-width:min(620px,calc((100dvh - 190px)*1),100%);padding:14px}
 .modal-video video{display:block;width:100%;aspect-ratio:1/1;max-height:calc(100dvh - 190px);background:#000;border-radius:14px}
 .modal-video .btn-row{margin-top:12px;justify-content:center}

@@ -74,11 +74,6 @@
       <h1 id="hero-title">PADEL GAME</h1>
       <p class="sub">Experience Padel Gaming in Virtual Reality.</p>
       <p class="intro">Step onto a glass-walled padel court, serve with your own hand and rally against an AI opponent. Single-player, no account needed.</p>
-      <button type="button" class="price-pill" data-open-buy aria-haspopup="dialog">
-        <span class="pp-label">PRICE</span>
-        <span class="pp-amount" data-price-text>PKR 60,000</span>
-        <span class="pp-go">Buy now &rsaquo;</span>
-      </button>
       <div class="btn-row">
         <a class="btn btn-primary btn-lg" href="#download">DOWNLOAD FOR META QUEST</a>
         <a class="btn btn-ghost btn-lg" href="#install">HOW TO INSTALL</a>
@@ -249,7 +244,7 @@
     <div class="section-head reveal">
       <span class="eyebrow">Download</span>
       <h2 id="dl-title">Get Padel Game</h2>
-      <p>Buy the game, or enter a coupon code to unlock the download. Nothing downloads until you press the button.</p>
+      <p>Enter your coupon code to unlock the APK download. Nothing downloads until a valid code is entered.</p>
     </div>
     <div class="dl-box reveal">
       <div class="dl-grid">
@@ -260,24 +255,15 @@
             <tr><th scope="row">Size</th><td data-cfg="filesize"></td></tr>
             <tr><th scope="row">Version</th><td data-cfg="version"></td></tr>
             <tr><th scope="row">Release date</th><td data-cfg="date"></td></tr>
-            <tr><th scope="row">SHA-256</th><td><div class="hash"><code data-cfg="sha"></code><button type="button" class="copy" id="copy-sha">Copy</button></div></td></tr>
           </table>
         </div>
         <div>
           <h3>Release notes - v<span data-cfg="version"></span></h3>
           <ul class="notes-list" data-notes></ul>
-          <div class="price-box" id="price-box">
-            <span class="pb-label">Price</span>
-            <button type="button" class="pb-price" data-open-buy aria-haspopup="dialog">
-              <span class="pb-amount" data-price-text>PKR 60,000</span>
-              <small data-price-hint>Tap the price to buy or use a coupon</small>
-            </button>
-            <div class="btn-row">
-              <a class="btn btn-primary btn-lg" id="dl-btn" href="#download" data-open-buy>GET THE GAME</a>
-              <a class="btn btn-ghost btn-lg" href="releases.html" data-releases>VIEW ALL RELEASES</a>
-            </div>
+          <div class="btn-row" style="margin-top:26px">
+            <a class="btn btn-primary btn-lg" id="dl-btn" href="#download" data-open-buy>DOWNLOAD APK</a>
+            <a class="btn btn-ghost btn-lg" href="releases.html" data-open-releases>VIEW ALL RELEASES</a>
           </div>
-          <p class="dl-status" id="dl-status" role="status"></p>
         </div>
       </div>
       <p class="note"><strong>Note:</strong> Downloading the file does not install the game. The APK is intended for compatible Meta Quest devices. Follow the <a href="#install">install guide</a> below.</p>
@@ -426,70 +412,43 @@ adb install -r <span data-cfg="filename"></span></code></pre>
     </video>
     <div class="btn-row">
       <button type="button" class="btn btn-ghost" data-goto="gallery">GALLERY</button>
-      <button type="button" class="btn btn-primary" data-open-buy>GET THE GAME</button>
+      <button type="button" class="btn btn-primary" data-open-buy>DOWNLOAD APK</button>
     </div>
   </div>
 </div>
 
-<!-- PURCHASE POP-UP -->
+<!-- RELEASES POP-UP (stays on this page, no new page) -->
+<div class="modal" id="releases-modal" role="dialog" aria-modal="true" aria-labelledby="rel-title">
+  <div class="modal-card modal-releases">
+    <button type="button" class="modal-x" data-close-modal aria-label="Close">&times;</button>
+    <h2 id="rel-title">All releases</h2>
+    <p class="modal-sub">All versions of Padel Game for Meta Quest.</p>
+    <div id="release-list" class="acc"></div>
+  </div>
+</div>
+
+<!-- COUPON POP-UP -->
 <div class="modal" id="buy-modal" role="dialog" aria-modal="true" aria-labelledby="buy-title">
   <div class="modal-card">
     <button type="button" class="modal-x" data-close-modal aria-label="Close">&times;</button>
 
     <div id="buy-form-view">
-      <h2 id="buy-title">Get Padel Game</h2>
-      <p class="modal-sub">Fill in your details to continue. Have a coupon? Enter it below to unlock the download.</p>
-      <form id="buy-form" novalidate>
-        <label class="field">Full name
-          <input type="text" name="name" id="f-name" autocomplete="name" placeholder="Your full name" data-autofocus>
-          <span class="err" aria-live="polite"></span>
+      <h2 id="buy-title">Enter coupon code</h2>
+      <p class="modal-sub">Enter your coupon code to unlock the APK download.</p>
+      <form id="buy-form" novalidate autocomplete="off">
+        <label class="field">Coupon code
+          <input type="password" name="coupon" id="f-coupon" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Enter coupon code" data-autofocus>
         </label>
-        <label class="field">Email
-          <input type="email" name="email" id="f-email" autocomplete="email" inputmode="email" placeholder="you@example.com">
-          <span class="err" aria-live="polite"></span>
-        </label>
-        <fieldset class="card-fields" id="card-fields">
-          <legend>Card details</legend>
-          <label class="field">Card number
-            <input type="text" id="f-card" inputmode="numeric" autocomplete="cc-number" placeholder="1234 5678 9012 3456" maxlength="23">
-            <span class="err" aria-live="polite"></span>
-          </label>
-          <div class="row2">
-            <label class="field">Expiry
-              <input type="text" id="f-exp" inputmode="numeric" autocomplete="cc-exp" placeholder="MM/YY" maxlength="5">
-              <span class="err" aria-live="polite"></span>
-            </label>
-            <label class="field">CVC
-              <input type="text" id="f-cvc" inputmode="numeric" autocomplete="cc-csc" placeholder="123" maxlength="4">
-              <span class="err" aria-live="polite"></span>
-            </label>
-          </div>
-          <p class="fine" id="card-note">Card payments are not switched on yet. Right now the download is unlocked with a coupon code.</p>
-        </fieldset>
-        <div class="field coupon">
-          <label for="f-coupon">Coupon code</label>
-          <div class="coupon-row">
-            <input type="text" id="f-coupon" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Enter coupon">
-            <button type="button" class="btn btn-ghost" id="coupon-apply">Apply</button>
-          </div>
-          <p class="coupon-msg" id="coupon-msg" role="status"></p>
-        </div>
-        <div class="total">
-          <span>Total</span>
-          <span><s id="total-old" hidden></s> <strong id="total-now"></strong></span>
-        </div>
         <p class="form-err" id="form-err" role="alert"></p>
-        <button type="submit" class="btn btn-primary btn-lg btn-block" id="buy-submit">PAY</button>
-        <p class="fine">Your card details are not saved and are not sent anywhere.</p>
+        <button type="submit" class="btn btn-primary btn-lg btn-block" id="buy-submit">UNLOCK DOWNLOAD</button>
       </form>
     </div>
 
     <div id="buy-done-view" hidden>
       <div class="done-icon" aria-hidden="true">&#10003;</div>
-      <h2 id="done-title" tabindex="-1">Thank you, <span id="done-name"></span>!</h2>
-      <p class="modal-sub">Your download is unlocked<span id="done-coupon-wrap" hidden> with coupon <code id="done-coupon"></code></span>. Total: <strong id="done-total"></strong>.</p>
+      <h2 id="done-title" tabindex="-1">Thank you!</h2>
+      <p class="modal-sub">Your coupon is valid and your download is starting. If it does not start, press the button below.</p>
       <a class="btn btn-primary btn-lg btn-block" id="done-dl" href="#">DOWNLOAD APK</a>
-      <p class="dl-status" id="done-status" role="status"></p>
       <ol class="done-steps">
         <li>Save <code data-cfg="filename"></code> on your PC.</li>
         <li>Install it on your headset with the install guide.</li>

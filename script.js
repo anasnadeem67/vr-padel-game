@@ -14,12 +14,10 @@ const RELEASE_DATE = "2026-11-24";
 const HEADSETS = "Meta Quest 2, Meta Quest 3 and Meta Quest 3S";
 const MIN_STORAGE = "500 MB free space";
 const CONTACT_PHONE = "03142285926";  // shown on the site and used for call + WhatsApp links
-const PRICE_PKR = 60000;               // game price in Pakistani Rupees
-const CURRENCY = "PKR";
-// Coupons are stored as SHA-256 hashes of the UPPERCASE code (see README to add more).
-// A valid coupon makes the price 0 and unlocks the download.
+// Coupons are stored as SHA-256 hashes of the code EXACTLY as typed (case-sensitive, lowercase).
+// A valid coupon unlocks the download (see README to add more).
 const COUPON_HASHES = [
-  "28d25cc732330e53a7f8ca9dbc42505350c767f7b9dc33894819ccb5f7d82d71"
+  "7e899763fa34749b8318e61b10b4229d94bcc217c4bd0fcf46253b33f057979b"
 ];
 const RELEASE_NOTES = [
   "First public release.",
@@ -55,15 +53,7 @@ const RELEASES = [
     RELEASE_NOTES.forEach((n) => { const li = document.createElement("li"); li.textContent = n; ul.appendChild(li); });
   });
 
-  /* ---- Price + unlock state ---- */
-  const fmt = (n) => CURRENCY + " " + Number(n).toLocaleString("en-US");
-  document.querySelectorAll("[data-price-text]").forEach((el) => { el.textContent = fmt(PRICE_PKR); });
-
-  const STORE_KEY = "padel_unlock_v1";
-  const readUnlock = () => { try { return JSON.parse(localStorage.getItem(STORE_KEY) || "null"); } catch (e) { return null; } };
-  const saveUnlock = (o) => { try { localStorage.setItem(STORE_KEY, JSON.stringify(o)); } catch (e) {} };
-  let unlocked = readUnlock();
-
+  /* ---- Download button helpers ---- */
   function disable(btn, text) {
     btn.removeAttribute("href");
     btn.removeAttribute("download");
@@ -78,34 +68,10 @@ const RELEASES = [
     btn.textContent = text;
   }
 
-  const dlBtn = document.getElementById("dl-btn");
-  const status = document.getElementById("dl-status");
-  const priceBox = document.getElementById("price-box");
-  const priceHint = document.querySelector("[data-price-hint]");
-  function refreshDownloadUI() {
-    if (priceBox) priceBox.classList.toggle("is-unlocked", !!unlocked);
-    if (priceHint) priceHint.textContent = unlocked ? "Unlocked on this device. Thank you!" : "Tap the price to buy or use a coupon";
-    if (!dlBtn) return;
-    if (unlocked) {
-      dlBtn.removeAttribute("data-open-buy");
-      if (isRealUrl(GITHUB_RELEASE_ASSET_URL)) { enable(dlBtn, GITHUB_RELEASE_ASSET_URL, "DOWNLOAD APK"); if (status) status.textContent = ""; }
-      else { disable(dlBtn, "Download coming soon"); if (status) status.textContent = "The download link has not been configured yet."; }
-    } else {
-      dlBtn.setAttribute("data-open-buy", "");
-      dlBtn.setAttribute("href", "#download");
-      dlBtn.removeAttribute("download"); dlBtn.removeAttribute("aria-disabled"); dlBtn.removeAttribute("role");
-      dlBtn.textContent = "GET THE GAME";
-      if (status) status.textContent = "";
-    }
-  }
-  refreshDownloadUI();
-  document.querySelectorAll("[data-releases]").forEach((a) => {
-    if (isRealUrl(RELEASES_PAGE_URL)) { a.href = RELEASES_PAGE_URL; a.target = "_blank"; a.rel = "noopener noreferrer"; }
-  });
-
-  /* ---- Releases list (releases.html) ---- */
+  /* ---- Releases list (pop-up on index.html, also used by releases.html) ---- */
   const list = document.getElementById("release-list");
   if (list) {
+    const hasPopup = !!document.getElementById("buy-modal");
     RELEASES.forEach((r, i) => {
       const card = document.createElement("article");
       card.className = "card release";
@@ -124,9 +90,9 @@ const RELEASES = [
       const a = document.createElement("a");
       a.className = "btn btn-primary";
       a.style.marginTop = "18px";
-      if (!unlocked) { a.href = "index.html#download"; a.textContent = "GET THE GAME - " + fmt(PRICE_PKR); }
-      else if (isRealUrl(r.url)) { a.href = r.url; a.rel = "noopener"; a.textContent = "DOWNLOAD APK"; }
-      else { a.textContent = "Download coming soon"; a.setAttribute("aria-disabled", "true"); a.addEventListener("click", (e) => e.preventDefault()); }
+      a.textContent = "DOWNLOAD APK";
+      if (hasPopup) { a.href = "#download"; a.setAttribute("data-open-buy", ""); a.dataset.dlUrl = r.url; }
+      else a.href = "index.html#download";
       card.appendChild(a);
       list.appendChild(card);
     });
@@ -139,20 +105,6 @@ const RELEASES = [
   document.querySelectorAll("[data-whatsapp]").forEach((el) => {
     el.href = "https://wa.me/" + intl; el.target = "_blank"; el.rel = "noopener noreferrer";
   });
-
-  /* ---- SHA-256 copy ---- */
-  const copyBtn = document.getElementById("copy-sha");
-  if (copyBtn) {
-    copyBtn.addEventListener("click", async () => {
-      try { await navigator.clipboard.writeText(SHA256); copyBtn.textContent = "Copied"; }
-      catch (e) {
-        const t = document.createElement("textarea"); t.value = SHA256; document.body.appendChild(t); t.select();
-        try { document.execCommand("copy"); copyBtn.textContent = "Copied"; } catch (_) { copyBtn.textContent = "Copy failed"; }
-        t.remove();
-      }
-      setTimeout(() => { copyBtn.textContent = "Copy"; }, 1800);
-    });
-  }
 
   /* ---- Year ---- */
   const y = document.getElementById("year"); if (y) y.textContent = new Date().getFullYear();
@@ -327,122 +279,59 @@ const RELEASES = [
     if (t) t.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
   };
 
-  /* ---- Purchase form ---- */
+  /* ---- Coupon form ---- */
   const buy = document.getElementById("buy-modal");
   const B = buy ? {
     form: buy.querySelector("#buy-form"), formView: buy.querySelector("#buy-form-view"), doneView: buy.querySelector("#buy-done-view"),
-    name: buy.querySelector("#f-name"), email: buy.querySelector("#f-email"), card: buy.querySelector("#f-card"),
-    exp: buy.querySelector("#f-exp"), cvc: buy.querySelector("#f-cvc"), coupon: buy.querySelector("#f-coupon"),
-    apply: buy.querySelector("#coupon-apply"), msg: buy.querySelector("#coupon-msg"), fields: buy.querySelector("#card-fields"),
-    note: buy.querySelector("#card-note"), old: buy.querySelector("#total-old"), now: buy.querySelector("#total-now"),
-    submit: buy.querySelector("#buy-submit"), err: buy.querySelector("#form-err")
+    coupon: buy.querySelector("#f-coupon"), err: buy.querySelector("#form-err"), dl: buy.querySelector("#done-dl")
   } : null;
-  let applied = null; // the coupon code currently applied
+  let pendingUrl = GITHUB_RELEASE_ASSET_URL; // file the current pop-up will download
 
-  function fieldErr(input, text) {
-    input.setAttribute("aria-invalid", text ? "true" : "false");
-    const sp = input.closest(".field").querySelector(".err");
-    if (sp) sp.textContent = text || "";
-  }
-  function updateTotals() {
-    if (!B) return;
-    const free = !!applied;
-    B.now.textContent = free ? fmt(0) + " (FREE)" : fmt(PRICE_PKR);
-    B.old.textContent = fmt(PRICE_PKR); B.old.hidden = !free;
-    B.submit.textContent = free ? "GET FREE DOWNLOAD" : "PAY " + fmt(PRICE_PKR);
-    B.fields.disabled = free;
-    B.fields.classList.toggle("is-off", free);
-    B.note.textContent = free ? "No card needed. Your coupon makes the total " + fmt(0) + "." : "Card payments are not switched on yet. Right now the download is unlocked with a coupon code.";
-  }
-  function setCoupon(text, ok) {
-    B.msg.textContent = text || ""; B.msg.className = "coupon-msg" + (text ? (ok ? " ok" : " bad") : "");
-  }
-  function applyCoupon() {
-    const code = B.coupon.value.trim().toUpperCase();
-    B.err.textContent = "";
-    if (!code) { applied = null; setCoupon("Enter a coupon code first.", false); updateTotals(); return false; }
-    if (couponValid(code)) { applied = code; setCoupon("Coupon applied. Your price is now " + fmt(0) + ".", true); updateTotals(); return true; }
-    applied = null; setCoupon("That coupon code is not valid.", false); updateTotals(); return false;
-  }
   function showDone() {
     B.formView.hidden = true; B.doneView.hidden = false;
-    buy.querySelector("#done-name").textContent = (unlocked && unlocked.name) || "";
-    const code = unlocked && unlocked.coupon;
-    buy.querySelector("#done-coupon-wrap").hidden = !code;
-    if (code) buy.querySelector("#done-coupon").textContent = code;
-    buy.querySelector("#done-total").textContent = fmt(0);
-    const dl = buy.querySelector("#done-dl"), st = buy.querySelector("#done-status");
-    if (isRealUrl(GITHUB_RELEASE_ASSET_URL)) { enable(dl, GITHUB_RELEASE_ASSET_URL, "DOWNLOAD APK"); st.textContent = ""; }
-    else { disable(dl, "Download coming soon"); st.textContent = "The download link has not been added yet."; }
+    if (isRealUrl(pendingUrl)) {
+      enable(B.dl, pendingUrl, "DOWNLOAD APK");
+      setTimeout(() => { try { B.dl.click(); } catch (e) {} }, 350); // start the download automatically
+    } else disable(B.dl, "Download coming soon");
     const h = buy.querySelector("#done-title"); if (h) { try { h.focus({ preventScroll: true }); } catch (e) {} }
     buy.scrollTop = 0;
   }
   function showForm() {
     B.formView.hidden = false; B.doneView.hidden = true;
-    B.err.textContent = ""; B.card.value = ""; B.exp.value = ""; B.cvc.value = "";
-    [B.name, B.email, B.card, B.exp, B.cvc].forEach((i) => fieldErr(i, ""));
-    updateTotals();
+    B.coupon.value = ""; B.err.textContent = ""; B.coupon.setAttribute("aria-invalid", "false");
   }
   function openBuy(from) {
     if (!B) return;
-    if (unlocked) showDone(); else showForm();
+    pendingUrl = (from && from.dataset && from.dataset.dlUrl) || GITHUB_RELEASE_ASSET_URL;
+    showForm();
     openModal("buy-modal", from);
-    if (!unlocked) { try { B.name.focus({ preventScroll: true }); } catch (e) {} }
+    try { B.coupon.focus({ preventScroll: true }); } catch (e) {}
   }
 
   if (B) {
-    B.card.addEventListener("input", () => {
-      const d = B.card.value.replace(/\D/g, "").slice(0, 19);
-      B.card.value = d.replace(/(.{4})/g, "$1 ").trim();
-    });
-    B.exp.addEventListener("input", () => {
-      let d = B.exp.value.replace(/\D/g, "").slice(0, 4);
-      if (d.length > 2) d = d.slice(0, 2) + "/" + d.slice(2);
-      B.exp.value = d;
-    });
-    B.cvc.addEventListener("input", () => { B.cvc.value = B.cvc.value.replace(/\D/g, "").slice(0, 4); });
-    B.coupon.addEventListener("input", () => { if (applied && B.coupon.value.trim().toUpperCase() !== applied) { applied = null; setCoupon("", false); updateTotals(); } });
-    B.coupon.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); applyCoupon(); } });
-    B.apply.addEventListener("click", applyCoupon);
-
+    B.coupon.addEventListener("input", () => { B.err.textContent = ""; B.coupon.setAttribute("aria-invalid", "false"); });
     B.form.addEventListener("submit", (e) => {
       e.preventDefault();
-      B.err.textContent = "";
-      let ok = true;
-      const name = B.name.value.trim(), email = B.email.value.trim();
-      if (name.length < 2) { fieldErr(B.name, "Please enter your full name."); ok = false; } else fieldErr(B.name, "");
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { fieldErr(B.email, "Please enter a valid email address."); ok = false; } else fieldErr(B.email, "");
-      if (!applied && B.coupon.value.trim()) applyCoupon(); // coupon typed but "Apply" not pressed
-      if (!applied) {
-        const digits = B.card.value.replace(/\D/g, "");
-        if (digits.length < 13 || digits.length > 19) { fieldErr(B.card, "Enter your card number."); ok = false; } else fieldErr(B.card, "");
-        if (!/^(0[1-9]|1[0-2])\/\d{2}$/.test(B.exp.value)) { fieldErr(B.exp, "Use MM/YY."); ok = false; } else fieldErr(B.exp, "");
-        if (!/^\d{3,4}$/.test(B.cvc.value)) { fieldErr(B.cvc, "3 or 4 digits."); ok = false; } else fieldErr(B.cvc, "");
-      } else [B.card, B.exp, B.cvc].forEach((i) => fieldErr(i, ""));
-      if (!ok) { const bad = B.form.querySelector('[aria-invalid="true"]'); if (bad) bad.focus(); return; }
-
-      if (applied) {
-        unlocked = { name: name, coupon: applied, at: Date.now() };
-        saveUnlock(unlocked);
-        refreshDownloadUI();
-        B.card.value = ""; B.exp.value = ""; B.cvc.value = "";
-        showDone();
-      } else {
-        // Card form is filled in correctly, but card payments are not live: nothing is charged, nothing unlocks.
-        B.err.textContent = "Card payments are not available yet, so nothing was charged. Please enter a valid coupon code to unlock the download, or message us on WhatsApp to buy.";
-        B.coupon.focus();
+      const code = B.coupon.value.trim(); // case-sensitive: must be typed exactly (lowercase)
+      if (!code) { B.err.textContent = "Please enter your coupon code."; B.coupon.setAttribute("aria-invalid", "true"); B.coupon.focus(); return; }
+      if (!couponValid(code)) {
+        B.err.textContent = "That coupon code is not valid.";
+        B.coupon.setAttribute("aria-invalid", "true"); B.coupon.select(); return;
       }
+      B.coupon.value = "";
+      showDone();
     });
   }
 
   /* ---- Click routing for all pop-up triggers ---- */
   document.addEventListener("click", (e) => {
-    const t = e.target.closest("[data-open-buy],[data-open-video],[data-close-modal],[data-goto]");
+    const t = e.target.closest("[data-open-buy],[data-open-video],[data-open-releases],[data-close-modal],[data-goto]");
     if (e.target.classList && e.target.classList.contains("modal")) { closeModal(); return; }
     if (!t) return;
     if (t.hasAttribute("data-close-modal")) { e.preventDefault(); closeModal(); return; }
     if (t.hasAttribute("data-goto")) { e.preventDefault(); const id = t.dataset.goto; closeModal(() => goto(id)); return; }
     if (t.hasAttribute("data-open-buy")) { if (!B) return; e.preventDefault(); openBuy(t); return; }
+    if (t.hasAttribute("data-open-releases")) { if (!document.getElementById("releases-modal")) return; e.preventDefault(); openModal("releases-modal", t); return; }
     if (t.hasAttribute("data-open-video")) {
       const m = document.getElementById("video-modal"); if (!m) return;
       e.preventDefault();
