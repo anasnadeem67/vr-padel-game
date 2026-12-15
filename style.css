@@ -402,3 +402,54 @@ section{padding:clamp(56px,9vw,84px) 0}
   .modal-video video{max-height:calc(100dvh - 100px)}
 }
 @media (hover:none){.price-pill:hover,.pb-price:hover,.video-teaser:hover{transform:none}}
+
+/* =====================================================================
+   Final responsive fixes
+   ===================================================================== */
+/* Hamburger always sits at the top-right corner (nav <ul> is absolutely
+   positioned on mobile, so without this the button drifts to the centre) */
+.nav-in{position:relative;gap:0}
+.nav-in .logo{margin-right:12px}
+.menu-btn{margin-left:auto;flex:none}
+.logo{min-width:0;flex:0 1 auto}
+.logo span{white-space:nowrap}
+.nav nav{flex:none}
+
+/* Small laptops / tablets: keep the desktop nav from crowding */
+@media (min-width:901px) and (max-width:1040px){
+  .nav ul{gap:2px}
+  .nav ul a{padding:8px 9px;font-size:.88rem}
+}
+
+/* Tablets in portrait: comfortable reading width */
+@media (min-width:641px) and (max-width:900px){
+  .hero-copy{max-width:640px}
+  .container{padding-left:max(28px,env(safe-area-inset-left));padding-right:max(28px,env(safe-area-inset-right))}
+}
+
+/* Large desktops / TVs */
+@media (min-width:1400px){
+  :root{--maxw:1280px}
+  body{font-size:18px}
+}
+@media (min-width:1900px){
+  :root{--maxw:1440px}
+  body{font-size:19px}
+  .nav-in{height:76px}
+  html{scroll-padding-top:92px}
+}
+@media (min-width:2400px){
+  :root{--maxw:1700px}
+  body{font-size:21px}
+}
+
+/* Very small phones */
+@media (max-width:340px){
+  .logo svg{width:26px;height:26px}
+  .logo span{font-size:.8rem;letter-spacing:.02em}
+  .menu-btn{width:44px;height:44px}
+}
+
+/* Never let anything push the page sideways */
+body{max-width:100%}
+iframe,canvas{max-width:100%}
